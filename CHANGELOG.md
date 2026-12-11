@@ -1,0 +1,87 @@
+# Changelog
+
+All notable changes to GalaxyOS Browser are recorded here.
+Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+Nothing yet. The first tagged release will be `v1.0.0`, and it will only be
+tagged once a release workflow has produced a named artifact.
+
+## [0.1.0] — fork point
+
+The initial derivation of GalaxyOS Browser from BrowserOS. **No binary is
+produced by this entry**; it records the source-level work.
+
+### Added
+
+- `galaxyos` product in the build system
+  (`packages/browseros/bos_build/products/galaxyos/product.py`): display name,
+  artifact prefix, macOS bundle ids, Linux desktop identity, Windows app model
+  id and a fresh installer GUID (`{D6D6AC36-1D2C-4455-A982-E14EF413D10C}`).
+- Chromium branding overlay for the new product
+  (`chromium_files/products/galaxyos/`): `BRANDING.release`, `BRANDING.debug`,
+  `chrome/updater/branding.gni`, `chrome/enterprise_companion/branding.gni`,
+  with all updater and enterprise-companion GUIDs regenerated so they cannot
+  collide with an installed BrowserOS.
+- Original visual identity — the Guardian Prism mark — as 12 SVG masters with
+  deterministic generators (`brand/gen_brand.py`, `brand/gen_icons.py`), plus
+  PNG, ICO, ICNS, XPM and Android adaptive-icon exports.
+- The full Chromium icon contract under
+  `packages/browseros/resources/galaxyos/icons/` (58 files), generated rather
+  than hand-drawn so it cannot drift from the masters.
+- Eight `product: galaxyos` icon copy operations in `copy_resources.yaml`.
+- Documentation set: architecture, platform support, upstream attribution,
+  branding guidelines, brand assets, build guide, security, migration plan.
+- CI workflows: `galaxyos-ci.yml` (product contract, reproducibility, docs) and
+  `galaxyos-release.yml` (real artifact lanes that fail rather than stub).
+- `NOTICE` recording upstream lineage and the AGPL-3.0 source offer.
+
+### Changed
+
+- `BROWSEROS_SERVER_BUNDLE` now declares `product_ids=("browseros", "galaxyos")`.
+  GalaxyOS ships the same agent binary at the same in-tree path, so it shares the
+  bundle instead of duplicating an output path that packaging and signing walk
+  as a list.
+- `release/feeds/spec.py` gained a `galaxyos` browser-feed slug. `galaxyos` is
+  deliberately **not** in `_BROWSER_FEED_CLIENTS`, so its feeds are registered
+  but flagged unpublishable until the patched updater selects them.
+- `products_test.py` and `cli/release_test.py` updated for the third product.
+
+### Changed (continued)
+
+- Removed the `push` trigger from 11 upstream workflows, including
+  `release-server.yml` and `release-claw-*.yml`, which would otherwise have
+  attempted to publish to upstream's release infrastructure on every push to
+  `main`. No workflow was deleted and no step was edited. See
+  `.github/workflows/UPSTREAM_WORKFLOWS.md`.
+
+### Removed
+
+- The `.internal-docs` git submodule, which pointed at a private upstream
+  repository and broke every public clone. No source code was removed.
+
+### Verified
+
+- `python -m bos_build product doctor` → `all products (browseros, browserclaw,
+  galaxyos) healthy`.
+- `python -m pytest bos_build -q` → `1417 passed, 4 failed, 2 skipped`. The four
+  failures are the documented mode-bit assertions that also fail on an
+  unmodified upstream clone.
+- Brand assets regenerate byte-identically from the committed generators.
+
+### Not done
+
+- No Chromium build has been run. No `.apk`, `.exe`, `.dmg`, `.AppImage` or
+  `.deb` exists.
+- No signing credentials, no CDN, no auto-update path for this product.
+- No Android application — there is none upstream, and a WebView wrapper was
+  explicitly excluded.
+
+## Upstream lineage
+
+- **Upstream:** [BrowserOS](https://github.com/browseros-ai/BrowserOS)
+- **Audited commit:** `16c3e55476d3564bea713314b2fff638749ce3e6`
+- **Chromium base:** `155.0.8059.26`
+- **Licence:** AGPL-3.0

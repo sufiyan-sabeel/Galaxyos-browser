@@ -1,0 +1,45 @@
+GalaxyOS Browser
+================
+
+This product is a derivative work of BrowserOS.
+
+    BrowserOS
+    https://github.com/browseros-ai/BrowserOS
+    Audited commit: 16c3e55476d3564bea713314b2fff638749ce3e6
+    Copyright the BrowserOS authors
+    Licensed under the GNU Affero General Public License, version 3.0
+
+BrowserOS is in turn built on Chromium, which is licensed under the BSD 3-Clause
+licence together with additional third-party notices that ship inside the
+Chromium source tree.
+
+The following are carried forward from BrowserOS without modification:
+
+    packages/browseros/chromium_patches/**        426 Chromium patch files
+    packages/browseros/series_patches/**          ungoogled-chromium series
+    packages/browseros-agent/**                   the agent runtime
+    packages/browseros/bos_build/**               the build system
+    LICENSE, LICENSE.ungoogled_chromium           licence texts
+    CLA.md, CONTRIBUTING.md                       upstream contribution terms
+
+The following are original to this repository:
+
+    brand/**                                      the Guardian Prism mark and assets
+    packages/browseros/bos_build/products/galaxyos/**
+    packages/browseros/chromium_files/products/galaxyos/**
+    packages/browseros/resources/galaxyos/**
+    docs/*.md (the GalaxyOS documentation set)
+    .github/workflows/galaxyos-*.yml
+
+AGPL-3.0 SECTION 13 — NETWORK USE
+---------------------------------
+If you operate a modified version of this software and let other users interact
+with it over a network, you must offer those users the Corresponding Source of
+the version you are running. For a Chromium-derived browser this means, at
+minimum, this repository plus the Chromium revision and patch application
+described in docs/BUILD_GUIDE.md.
+
+A copy of the licence is in LICENSE. Do not remove this file from distributions.
+
+This notice is a summary for convenience and is not legal advice; the licence
+text governs.
