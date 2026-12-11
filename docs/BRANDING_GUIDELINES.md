@@ -109,5 +109,20 @@ python3 brand/gen_brand.py     # brand/ masters and rasters
 python3 brand/gen_icons.py    # the Chromium icon contract under resources/galaxyos/
 ```
 
-Both scripts are deterministic: same input, byte-identical output. If a diff
-appears without a generator change, something is wrong.
+Both scripts are deterministic **for a given toolchain**: the SVG masters and
+JSON files are pure text and come out byte-identical anywhere, but PNG, ICO,
+ICNS and XPM bytes depend on the encoder stack (libpng, zlib, cairo, Pillow).
+The same SVG rendered on macOS and on a CI runner produces visually identical
+files that differ by a few bytes in the compressed stream.
+
+So do not verify these assets with a byte diff — that check fails for reasons
+that have nothing to do with correctness. Use:
+
+```sh
+python3 brand/verify_assets.py
+```
+
+It regenerates into a temporary tree and checks: text artefacts byte-for-byte,
+rasters by pixel dimensions, and the file set in both directions. An earlier
+version of CI used `git diff` and failed on run 48787729483 for exactly this
+reason; the check was wrong, not the assets.

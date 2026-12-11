@@ -9,6 +9,34 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Nothing yet. The first tagged release will be `v1.0.0`, and it will only be
 tagged once a release workflow has produced a named artifact.
 
+## [0.1.1] — CI honesty fix
+
+The first CI run against this repository (run
+[48787729483](https://github.com/sufiyan-sabeel/Galaxyos-browser/actions/runs/48787729483))
+failed one job and passed two. The failing job was correct to fail.
+
+### Fixed
+
+- **Removed a false claim.** `docs/BRANDING_GUIDELINES.md`, `docs/BRAND_ASSETS.md`
+  and the CI job all asserted that the asset generators produce *byte-identical*
+  output, enforced with `git diff`. They do not, across different encoder stacks:
+  54 files differed by a few bytes because PNG/ICO/ICNS bytes depend on
+  libpng/zlib/cairo/Pillow versions, not on the SVG input. The images were
+  visually identical; the claim was wrong.
+- **Replaced the check** with `brand/verify_assets.py`: text artefacts compared
+  byte-for-byte, rasters compared by pixel dimension, file set compared in both
+  directions. Verified by deliberately corrupting an SVG and resizing a PNG to
+  confirm the script fails, then restoring.
+- `brand/gen_brand.py` and `brand/gen_icons.py` gained an output-directory
+  override (`GALAXYOS_ASSET_OUT`, `GALAXYOS_ICONS_OUT`) so the verifier can
+  render into a temporary tree without touching the working copy.
+
+### Unchanged and confirmed by that same run
+
+- Product contract + build-system tests: **pass** on a clean runner, including
+  the four documented mode-bit failures being tolerated and nothing else.
+- Documentation claims match the repository: **pass**.
+
 ## [0.1.0] — fork point
 
 The initial derivation of GalaxyOS Browser from BrowserOS. **No binary is

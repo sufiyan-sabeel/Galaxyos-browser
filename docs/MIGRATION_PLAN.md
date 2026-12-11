@@ -97,7 +97,7 @@ pretend to be Chromium.
 | 4. Icon contract | Chromium icon set under `resources/galaxyos/icons/` | 58 files; all 8 copy sources resolve; filenames mirror upstream layout |
 | 5. Regression check | re-ran the full suite after every change | back to `1417 passed, 4 failed` — no new failures |
 | 6. Documentation | this set | — |
-| 7. CI | product-scoped workflows | workflow files committed; **not yet executed** |
+| 7. CI | product-scoped workflows | executed on push — see `docs/CI_RUNS.md` |
 | 8. Release | — | **Blocked**: no signing credentials, no CDN, no Chromium build |
 
 ## 4. Regression discipline
@@ -120,6 +120,23 @@ worth recording because they were design errors, not typos:
    `galaxyos` to `_BROWSER_FEED_CLIENTS`, because the patched updater does not
    yet select a GalaxyOS feed — so the feeds stay unpublishable, which is the
    truthful state.
+
+A third regression was found by CI itself, after the first push, and is worth
+recording because it was a **false claim rather than a broken build**:
+
+3. **"Byte-identical" asset generation was not true.** The brand docs and the
+   CI job both asserted that `gen_brand.py` / `gen_icons.py` produce byte-identical
+   output and that a `git diff` enforced it. CI run
+   [48787729483](https://github.com/sufiyan-sabeel/Galaxyos-browser/actions/runs/48787729483)
+   failed that job: 54 files differed, by a few bytes each. PNG/ICO/ICNS bytes
+   are produced by the encoder stack (libpng, zlib, cairo, Pillow), and a CI
+   runner's versions are not a developer machine's. The images were visually
+   identical; the *claim* was wrong.
+   Fixed by replacing the byte diff with `brand/verify_assets.py`, which compares
+   text artefacts byte-for-byte, rasters by pixel dimensions, and the file set in
+   both directions — and by correcting the claim in
+   `docs/BRANDING_GUIDELINES.md` and `docs/BRAND_ASSETS.md`. The new verifier was
+   itself tested by corrupting an SVG and resizing a PNG, to confirm it fails.
 
 Two upstream tests encode the product set as a literal and were updated:
 `products_test.py` and `cli/release_test.py`. Those are legitimate expectation

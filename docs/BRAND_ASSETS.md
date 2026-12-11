@@ -97,6 +97,21 @@ If you commission the mascot, this is the spec it must satisfy:
 | `product_logo_32.xpm` is well-formed XPM | pass — header, colour table and 32 rows present |
 | All 8 `copy_resources.yaml` galaxyos sources resolve on disk | pass — 0 missing |
 | Icon filenames match the set Chromium expects | pass — mirrors the upstream `resources/browseros/icons` layout file-for-file |
+| Committed assets are a faithful generation | pass — `python3 brand/verify_assets.py`, 57 brand files + 58 icon files |
+
+### A correction worth recording
+
+The first version of this document claimed the generators produce
+*byte-identical* output and that CI enforced it with a `git diff`. CI run
+[48787729483](https://github.com/sufiyan-sabeel/Galaxyos-browser/actions/runs/48787729483)
+disproved it: 54 files differed by a few bytes each.
+
+The cause is that PNG/ICO/ICNS bytes are produced by the encoder stack, and the
+runner's libpng/zlib/cairo versions are not the sandbox's. The images were
+visually identical; the claim was wrong. The check was replaced with
+`brand/verify_assets.py`, which compares text byte-for-byte, rasters by
+dimension, and the file set both ways — and which was then tested by
+deliberately corrupting an SVG and resizing a PNG to confirm it fails.
 
 Not verified: appearance on a real Windows taskbar, macOS dock, GNOME shell or
 ChromeOS shelf, because no build exists to install.

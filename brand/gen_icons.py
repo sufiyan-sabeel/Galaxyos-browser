@@ -23,7 +23,10 @@ from PIL import Image
 
 BRAND = Path(__file__).resolve().parent
 REPO = BRAND.parent
-DEST = REPO / "packages/browseros/resources/galaxyos/icons"
+DEST = Path(
+    os.environ.get("GALAXYOS_ICONS_OUT")
+    or (REPO / "packages/browseros/resources/galaxyos/icons")
+)
 
 ICON = str(BRAND / "svg/galaxyos-icon.svg")          # full detail, >=64px
 COMPACT = str(BRAND / "svg/galaxyos-icon-compact.svg")  # 16-48px

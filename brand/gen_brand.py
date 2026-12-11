@@ -35,7 +35,9 @@ FONT_STACK = (
     "'Helvetica Neue',Arial,sans-serif"
 )
 
-OUT = os.path.dirname(os.path.abspath(__file__))
+# Output dir is overridable so brand/verify_assets.py can render into a
+# temporary tree and compare against the committed one.
+OUT = os.environ.get("GALAXYOS_ASSET_OUT") or os.path.dirname(os.path.abspath(__file__))
 DIRS = ["svg", "png", "ico", "macos", "android", "favicon"]
 
 
