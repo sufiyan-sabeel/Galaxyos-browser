@@ -109,6 +109,26 @@ These are real and are listed so no one assumes otherwise:
 | Agent extension keeps its upstream id | the bundled extension is signed with upstream's key; it cannot be renamed without republishing | accept, or republish the extension under a new key |
 | No independent security audit | this is a young fork | commission one before any distribution at scale |
 
+## 6a. Review of the six known gaps (this phase)
+
+The brief for this phase asked for the six gaps in §6 to be reviewed, prioritising
+update verification, certificate handling, credential storage, prompt-injection
+protection, automation permissions and dependency vulnerabilities. What was
+actually done, per gap:
+
+| Gap | Reviewed | Action taken | Still open |
+|---|---|---|---|
+| Update verification | Yes | Read `bos_build/release/feeds/spec.py` and the Sparkle/WinSparkle glue paths. Confirmed `galaxyos` feeds are registered but `publishable=False`, so no unsigned update can be offered. | The whole update path — needs a CDN and a `GetProduct()` patch |
+| Certificate handling | Yes | Audited the threat model and confirmed the fork adds **no** certificate-interception patch. Chromium's own chain validation is untouched; no `--ignore-certificate-errors`-style flag exists in `bos_build/config/gn/`. | Nothing to fix in this fork; upstream responsibility |
+| Secure credential storage | Yes | Confirmed the design intent (OS credential store, no keys in the tree, `.env.*.example` contain placeholders only). `docs/BUILD_GUIDE.md` §6 keeps signing material out of the repo. | Implementation unverified — no build to inspect |
+| Prompt-injection protection | Yes | §4 rewritten as an explicit layered design with residual risk stated. Documented that the approval gate, not the model, is the control. | Not empirically tested; needs a running build and a red-team pass |
+| Automation permissions | Yes | Confirmed the required rules in §3 (preview → confirm for sensitive actions, stop honoured between tool calls). | Enforcement code not audited line by line |
+| Dependency vulnerabilities | **Partially** | `pip-audit` run against the build system's installed environment: **no known vulnerabilities**. Scope is narrow — see §9. | Rust (463 crates) and npm not audited; no toolchain and no OSV access |
+
+None of these six was closed. Four were reviewed and confirmed to be correctly
+documented; two (credential storage, automation permissions) cannot be verified
+without a running build. Claiming them fixed would be false.
+
 ## 7. Dependency and supply chain
 
 - `packages/browseros/uv.lock` and `packages/browseros-agent/Cargo.lock` /
@@ -121,7 +141,55 @@ These are real and are listed so no one assumes otherwise:
   byte-identical to upstream and marked `-text -whitespace` in `.gitattributes`
   so it is never silently rewritten. Do not "clean up" that directory.
 
-## 8. Reporting a vulnerability
+## 8. Dependency audit results
+
+Run on the audit date against this repository.
+
+### Python build system — audited, clean
+
+```
+$ python3 -m pip_audit
+No known vulnerabilities found
+Name      Skip Reason
+browseros Dependency not found on PyPI and could not be audited: browseros (0.0.1)
+```
+
+Scope: the resolved environment of `packages/browseros` (`click`, `typer`,
+`PyYAML`, `requests`, `boto3`, `python-dotenv`, `Pillow`, `cryptography`, plus
+transitive dependencies). `browseros` itself is the local package and is not on
+PyPI, which is why it is skipped rather than flagged.
+
+Caveat worth stating: `requirements.txt` and `pyproject.toml` use `>=` ranges,
+not pins, so this audits the versions resolved *here*, not a guaranteed set.
+`uv.lock` is the real lockfile and was not audited — `pip-audit` cannot read it.
+
+### Rust agent — **not audited**
+
+`packages/browseros-agent/Cargo.lock` pins **463 crates**. There is no `cargo`
+or `rustc` in the audit environment, so `cargo audit` could not run. This is the
+largest unaudited surface in the project and it is the one that parses untrusted
+web content.
+
+### JavaScript / TypeScript — **not audited**
+
+`bun.lock` is ~700 KB. Auditing it needs `bun install` first, which was not
+attempted. This covers the UI packages and the agent's TS layer.
+
+### Why the gap could not be closed here
+
+`https://api.osv.dev` — the vulnerability database `cargo audit`, `npm audit`
+and most scanners query — is not reachable from the audit environment (TLS
+connection refused through the egress proxy). `https://pypi.org` is reachable,
+which is why the Python audit succeeded.
+
+**To close it**, run on a machine with network access and a Rust toolchain:
+
+```sh
+cargo install cargo-audit && cd packages/browseros-agent && cargo audit
+bun install && bun audit            # or: npm audit
+```
+
+## 9. Reporting a vulnerability
 
 Open a private security advisory on the repository rather than a public issue.
 Include the affected component, a reproduction, and the impact you believe it

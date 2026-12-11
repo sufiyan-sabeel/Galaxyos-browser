@@ -131,8 +131,9 @@ jobs:
             docs/ARCHITECTURE.md docs/PLATFORM_SUPPORT.md \
             docs/UPSTREAM_ATTRIBUTION.md docs/BRANDING_GUIDELINES.md \
             docs/BUILD_GUIDE.md docs/SECURITY.md docs/BRAND_ASSETS.md \
-            docs/MIGRATION_PLAN.md CHANGELOG.md NOTICE LICENSE \
-            LICENSE.ungoogled_chromium; do
+            docs/MIGRATION_PLAN.md docs/CI_RUNS.md \
+            docs/UI_BRANDING_AUDIT.md docs/ANDROID_ARCHITECTURE.md \
+            CHANGELOG.md NOTICE LICENSE LICENSE.ungoogled_chromium; do
             [ -s "$f" ] || { echo "::error::missing or empty: $f"; exit 1; }
           done
           echo "all required documents present"
