@@ -87,14 +87,14 @@ cd packages/browseros
 python3 -m venv .venv && . .venv/bin/activate
 pip install -e .
 
-python -m bos_build product doctor galaxyos   # cheap check, run it first
+python -m bos_build product doctor galaxyos        # cheap check, run it first
 
-python -m bos_build source provision          # ~100 GB Chromium checkout
-python -m bos_build dev patch apply
-python -m bos_build build --product galaxyos --build-type release
+python -m bos_build source ensure --root ~/chromium   # ~60 GB Chromium checkout
+python -m bos_build build --preset release --product galaxyos
 ```
 
-You need ~100 GB of free disk, 16 GB+ RAM, `depot_tools`, Python 3.12, and (for
+You need ~60 GB of free disk (upstream's own cache module describes the
+checkout as "a ~60GB checkout"), 16 GB+ RAM, `depot_tools`, Python 3.12, and (for
 the agent runtime) Rust 1.94+ and Bun. Per-OS prerequisites, signing setup and
 the list of things you cannot do without credentials are in
 [docs/BUILD_GUIDE.md](docs/BUILD_GUIDE.md).

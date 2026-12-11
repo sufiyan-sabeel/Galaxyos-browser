@@ -58,15 +58,32 @@ catches the ones that otherwise surface three hours into a build.
 ## 4. Build GalaxyOS
 
 ```sh
-# 1. provision the Chromium checkout (long; network-heavy)
-browseros source provision
+# 1. provision depot_tools + the Chromium source at the pinned tag
+#    (long and network-heavy; --root is required and holds depot_tools/,
+#    .gclient and src/)
+bos_build source ensure --root ~/chromium
 
-# 2. apply the patch series
-browseros dev patch apply
-
-# 3. build, naming the product
-browseros build --product galaxyos --build-type release
+# 2. build, naming the product
+bos_build build --preset release --product galaxyos
 ```
+
+There is no separate "apply patches" step. Patch application is a module
+inside the build pipeline (`patches`, and `series_patches` on Windows), so
+`build` runs it in order between `resources` and `configure`.
+
+Useful flags on `build`:
+
+| Flag | Values | Note |
+|---|---|---|
+| `--preset` | `release`, `debug` | composes the step list |
+| `--product` / `-p` | `browseros`, `browserclaw`, `galaxyos` | lists itself from the registry |
+| `--arch` / `-a` | `arm64`, `x64`, `universal` | `universal` is macOS-only |
+| `--modules` / `-m` | any module name | run an explicit subset instead of a preset |
+| `--list` / `-l` | — | print every module and exit |
+
+`bos_build build --list` is the authoritative list of steps; `bos_build dev`
+only has `doctor` and `extract`, and `bos_build source` has `ensure`,
+`clean-outputs`, `workspace`, `cleanup-workspaces` and `cache`.
 
 The product id `galaxyos` is what selects:
 
@@ -150,6 +167,12 @@ Requires `cairosvg` and `Pillow`. Both scripts are deterministic.
 cd packages/browseros
 python3 -m pytest bos_build -q
 ```
+
+Note: an earlier revision of this guide documented `browseros source provision`,
+`browseros dev patch apply` and `--build-type release`. None of those three
+exist. The guide was corrected against `bos_build --help` output on the audit
+date; if a command here does not run, the help output is right and this file is
+wrong.
 
 Expected on a clean checkout:
 

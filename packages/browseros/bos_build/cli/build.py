@@ -14,6 +14,7 @@ from ..core.context import Context
 from ..core.patch_source import load_external_patch_version
 from ..core.checkout_lock import CheckoutLockError, ChromiumCheckoutLock
 from ..core.products import get_product_descriptor
+from ..products import PRODUCTS
 from ..lib.paths import get_package_root
 from ..lib.versions import (
     load_chromium_version,
@@ -78,7 +79,11 @@ def main(
         None,
         "--product",
         "-p",
-        help="Product to build (browseros, browserclaw)",
+        help=(
+            "Product to build ("
+            + ", ".join(sorted(PRODUCTS))
+            + ")"
+        ),
     ),
     modules: Optional[str] = typer.Option(
         None,

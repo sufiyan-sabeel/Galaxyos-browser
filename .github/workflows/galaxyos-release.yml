@@ -99,15 +99,17 @@ jobs:
 
       - name: Provision Chromium
         working-directory: packages/browseros
-        run: python -m bos_build source provision
-
-      - name: Apply patches
-        working-directory: packages/browseros
-        run: python -m bos_build dev patch apply
+        run: python -m bos_build source ensure --root "$RUNNER_TEMP/chromium"
 
       - name: Build
+        # Patches are applied by the `patches` module inside the pipeline; there
+        # is no separate apply step. Verified against `bos_build build --help`.
         working-directory: packages/browseros
-        run: python -m bos_build build --product galaxyos --build-type ${{ inputs.build_type }}
+        run: |
+          python -m bos_build build \
+            --preset ${{ inputs.build_type }} \
+            --product galaxyos \
+            --arch x64
 
       - name: Collect artifacts
         id: collect
@@ -157,12 +159,14 @@ jobs:
         working-directory: packages/browseros
         run: python -m bos_build product doctor galaxyos
 
-      - name: Provision, patch, build
+      - name: Provision and build
         working-directory: packages/browseros
         run: |
-          python -m bos_build source provision
-          python -m bos_build dev patch apply
-          python -m bos_build build --product galaxyos --build-type ${{ inputs.build_type }}
+          python -m bos_build source ensure --root "$RUNNER_TEMP/chromium"
+          python -m bos_build build \
+            --preset ${{ inputs.build_type }} \
+            --product galaxyos \
+            --arch universal
 
       - name: Collect artifacts
         run: |
@@ -206,13 +210,15 @@ jobs:
         working-directory: packages/browseros
         run: python -m bos_build product doctor galaxyos
 
-      - name: Provision, patch, build
+      - name: Provision and build
         working-directory: packages/browseros
         shell: bash
         run: |
-          python -m bos_build source provision
-          python -m bos_build dev patch apply
-          python -m bos_build build --product galaxyos --build-type ${{ inputs.build_type }}
+          python -m bos_build source ensure --root "$RUNNER_TEMP/chromium"
+          python -m bos_build build \
+            --preset ${{ inputs.build_type }} \
+            --product galaxyos \
+            --arch x64
 
       - name: Collect artifacts
         shell: bash
