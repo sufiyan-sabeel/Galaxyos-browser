@@ -1,0 +1,10 @@
+COMPANY_FULLNAME=GalaxyOS Development
+COMPANY_SHORTNAME=GalaxyOS Dev
+PRODUCT_FULLNAME=GalaxyOS Browser Dev
+PRODUCT_SHORTNAME=GalaxyOS Browser Dev
+PRODUCT_INSTALLER_FULLNAME=GalaxyOS Browser Dev Installer
+PRODUCT_INSTALLER_SHORTNAME=GalaxyOS Browser Dev Installer
+COPYRIGHT=Copyright @2026@ GalaxyOS Development. All rights reserved.
+MAC_BUNDLE_ID=com.galaxyos.dev.GalaxyOSBrowser
+MAC_CREATOR_CODE=Cr24
+MAC_TEAM_ID=

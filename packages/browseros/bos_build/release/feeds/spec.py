@@ -74,7 +74,11 @@ class FeedSpec:
 
 
 # Browser feed key infix per product ("" keeps today's browseros keys).
-_BROWSER_FEED_SLUGS = {"browseros": "", "browserclaw": "claw"}
+_BROWSER_FEED_SLUGS = {
+    "browseros": "",
+    "browserclaw": "claw",
+    "galaxyos": "galaxyos",
+}
 _BROWSER_FEED_LEGACY_DISPLAY_NAMES = {"browserclaw": "BrowserClaw"}
 
 # Products whose shipping updater selects this feed by browseros::GetProduct()

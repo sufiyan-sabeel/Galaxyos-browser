@@ -255,3 +255,52 @@ copy_operations:
     managed: true
     required: true
     clear_destination: true
+
+  # ---- GalaxyOS Browser icon set -------------------------------------
+  - name: "GalaxyOS Product Logo Icons"
+    source: "resources/galaxyos/icons/*.png"
+    destination: "chrome/app/theme/chromium/"
+    type: "files"
+    product: "galaxyos"
+
+  - name: "GalaxyOS Product Logo SVG Files"
+    source: "resources/galaxyos/icons/*.svg"
+    destination: "chrome/app/theme/chromium/"
+    type: "files"
+    product: "galaxyos"
+
+  - name: "GalaxyOS ChromeOS Icons"
+    source: "resources/galaxyos/icons/chromeos"
+    destination: "chrome/app/theme/chromium/chromeos"
+    type: "directory"
+    product: "galaxyos"
+
+  - name: "GalaxyOS Linux Icons"
+    source: "resources/galaxyos/icons/linux"
+    destination: "chrome/app/theme/chromium/linux"
+    type: "directory"
+    product: "galaxyos"
+
+  - name: "GalaxyOS Mac Icons"
+    source: "resources/galaxyos/icons/mac"
+    destination: "chrome/app/theme/chromium/mac"
+    type: "directory"
+    product: "galaxyos"
+
+  - name: "GalaxyOS Windows Icons"
+    source: "resources/galaxyos/icons/win"
+    destination: "chrome/app/theme/chromium/win"
+    type: "directory"
+    product: "galaxyos"
+
+  - name: "GalaxyOS DPI 100% Icons"
+    source: "resources/galaxyos/icons/default_100_percent"
+    destination: "chrome/app/theme/default_100_percent/chromium"
+    type: "directory"
+    product: "galaxyos"
+
+  - name: "GalaxyOS DPI 200% Icons"
+    source: "resources/galaxyos/icons/default_200_percent"
+    destination: "chrome/app/theme/default_200_percent/chromium"
+    type: "directory"
+    product: "galaxyos"
