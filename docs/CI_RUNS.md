@@ -3,12 +3,14 @@
 A factual record of every workflow run against this repository, with links. If a
 run is not listed here, it did not happen.
 
-Last updated for commit `a9814b6`.
+Last updated for commit `e5699e8`.
 
 ## 1. Summary
 
 | Workflow | Commit | Result | Run |
 |---|---|---|---|
+| GalaxyOS CI | `e5699e8` | **success** (3/3 jobs) | [48829620619](https://github.com/sufiyan-sabeel/Galaxyos-browser/actions/runs/48829620619) |
+| GalaxyOS CI | `a9814b6` | cancelled — superseded by the `e5699e8` push | [48829557179](https://github.com/sufiyan-sabeel/Galaxyos-browser/actions/runs/48829557179) |
 | GalaxyOS CI | `f1c393c` | **success** (3/3 jobs) | [48828839849](https://github.com/sufiyan-sabeel/Galaxyos-browser/actions/runs/48828839849) |
 | GalaxyOS CI | `aa75825` | **success** (3/3 jobs) | [48828324135](https://github.com/sufiyan-sabeel/Galaxyos-browser/actions/runs/48828324135) |
 | GalaxyOS CI | `fe38e1c` | **failure** (1 of 3 jobs) | [48787729483](https://github.com/sufiyan-sabeel/Galaxyos-browser/actions/runs/48787729483) |
@@ -59,7 +61,17 @@ The verifier was tested by corrupting an SVG and resizing a 256 px PNG to
 128 px; it reported exactly those two problems plus the two SVGs derived from
 the corrupted master, and passed again once restored.
 
-## 3. The passing run
+## 3. The passing runs
+
+Three consecutive commits have now passed all three jobs. The latest is
+[48829620619](https://github.com/sufiyan-sabeel/Galaxyos-browser/actions/runs/48829620619)
+on commit `e5699e8`; the first green run was
+[48828324135](https://github.com/sufiyan-sabeel/Galaxyos-browser/actions/runs/48828324135)
+on `aa75825`.
+
+Note on `a9814b6`: that run was **cancelled, not failed** — the workflow uses
+`concurrency: cancel-in-progress: true`, so the next push superseded it. A
+cancelled run is not evidence of anything and is recorded here as such.
 
 Run [48828324135](https://github.com/sufiyan-sabeel/Galaxyos-browser/actions/runs/48828324135), commit `aa75825`:
 
