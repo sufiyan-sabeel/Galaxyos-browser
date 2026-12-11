@@ -51,6 +51,12 @@ Chromium build is roughly 100 GB of checkout and tens of thousands of files;
 it cannot run in a constrained sandbox, and it has not been run on this
 repository's CI yet. Until it has, these rows stay at Implemented.
 
+**Why no artifact exists yet** — the attempted provisioning run, the exact
+network error, and the disk arithmetic are in `docs/CI_RUNS.md` §3a. Short
+version: `chromium.googlesource.com` is unreachable from the audit environment,
+and the ~60 GB checkout exceeds both that environment (55 GB free) and a
+GitHub-hosted runner (~14 GB).
+
 **What a real build needs** (see `docs/BUILD_GUIDE.md`):
 
 - Windows: an Authenticode code-signing certificate and the upstream
