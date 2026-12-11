@@ -1,9 +1,6 @@
 name: "Release: BrowserOS Onboarding"
 
 on:
-  push:
-    tags:
-      - "app-onboard/v*"
   workflow_dispatch:
     inputs:
       version:

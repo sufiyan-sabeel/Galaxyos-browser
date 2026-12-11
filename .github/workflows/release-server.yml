@@ -1,9 +1,6 @@
 name: "Release: BrowserOS Server"
 
 on:
-  push:
-    tags:
-      - "agent-server/v*"
   workflow_dispatch:
     inputs:
       version:

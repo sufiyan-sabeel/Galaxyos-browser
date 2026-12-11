@@ -1,9 +1,6 @@
 name: "Release: BrowserOS neo Onboarding"
 
 on:
-  push:
-    tags:
-      - "claw-onboard/v*"
   workflow_dispatch:
     inputs:
       version:

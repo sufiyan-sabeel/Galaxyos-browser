@@ -1,0 +1,293 @@
+name: GalaxyOS Release
+
+# Produces real release artifacts for the GalaxyOS product.
+#
+# This is a Chromium build. It needs ~100 GB of disk, a checkout of the pinned
+# Chromium revision, and hours of compilation. GitHub-hosted runners have 14 GB
+# of disk and a 6-hour job limit, so a full Chromium build will NOT complete on
+# `ubuntu-latest` / `windows-latest` / `macos-latest`. A self-hosted runner with
+# a warmed checkout is required.
+#
+# The workflow is written to fail honestly rather than produce a stub artifact:
+# if the build does not complete, no release is created.
+#
+# Signing secrets are read from the repository's Actions secrets. If they are
+# absent, the build produces UNSIGNED artifacts and the job summary says so.
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: "Target platform"
+        type: choice
+        options: [linux, macos, windows, all]
+        default: linux
+      build_type:
+        description: "Build type"
+        type: choice
+        options: [release, debug]
+        default: release
+      draft:
+        description: "Create the GitHub release as a draft"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: galaxyos-release-${{ inputs.platform }}
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    name: Runner capacity check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      self_hosted: ${{ steps.check.outputs.self_hosted }}
+    steps:
+      - name: Warn about runner requirements
+        id: check
+        run: |
+          echo "self_hosted=false" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Runner requirements"
+            echo ""
+            echo "A Chromium build needs ~100 GB free disk. A stock GitHub-hosted"
+            echo "runner provides ~14 GB and will fail partway through."
+            echo ""
+            echo "To run this for real, register a self-hosted runner with the"
+            echo "\`galaxyos-heavy\` label, a warmed \`depot_tools\` + Chromium"
+            echo "checkout, and at least 16 GB RAM, then change the \`runs-on\`"
+            echo "value in the platform jobs below."
+            echo ""
+            echo "This workflow does not fake a build when it cannot run one."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  linux:
+    name: Linux x64 (AppImage + DEB)
+    needs: guard
+    if: inputs.platform == 'linux' || inputs.platform == 'all'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Disk check
+        run: |
+          avail=$(df --output=avail -BG / | tail -1 | tr -dc '0-9')
+          echo "free disk: ${avail}G"
+          if [ "$avail" -lt 60 ]; then
+            echo "::error::Insufficient disk for a Chromium build (${avail}G < 60G). Use a self-hosted runner."
+            exit 1
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build system
+        working-directory: packages/browseros
+        run: |
+          pip install -e .
+          pip install pytest
+
+      - name: Product doctor
+        working-directory: packages/browseros
+        run: python -m bos_build product doctor galaxyos
+
+      - name: Provision Chromium
+        working-directory: packages/browseros
+        run: python -m bos_build source provision
+
+      - name: Apply patches
+        working-directory: packages/browseros
+        run: python -m bos_build dev patch apply
+
+      - name: Build
+        working-directory: packages/browseros
+        run: python -m bos_build build --product galaxyos --build-type ${{ inputs.build_type }}
+
+      - name: Collect artifacts
+        id: collect
+        run: |
+          mkdir -p dist
+          find . -type f \( -name 'GalaxyOS-Browser_*.AppImage' -o -name 'GalaxyOS-Browser_*.deb' \) \
+            -exec cp {} dist/ \;
+          ls -la dist/ || true
+          count=$(ls -1 dist 2>/dev/null | wc -l)
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+          if [ "$count" -eq 0 ]; then
+            echo "::error::Build produced no GalaxyOS artifacts. Refusing to create a release."
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: galaxyos-linux
+          path: dist/*
+          if-no-files-found: error
+
+  macos:
+    name: macOS (DMG)
+    needs: guard
+    if: inputs.platform == 'macos' || inputs.platform == 'all'
+    runs-on: macos-14
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Signing preflight
+        run: |
+          if [ -z "${{ secrets.MACOS_CERT_P12_BASE64 }}" ]; then
+            echo "::warning::No macOS signing certificate configured. Artifacts will be UNSIGNED and will not be notarised."
+            echo "unsigned=true" >> "$GITHUB_ENV"
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build system
+        working-directory: packages/browseros
+        run: pip install -e . && pip install pytest
+
+      - name: Product doctor
+        working-directory: packages/browseros
+        run: python -m bos_build product doctor galaxyos
+
+      - name: Provision, patch, build
+        working-directory: packages/browseros
+        run: |
+          python -m bos_build source provision
+          python -m bos_build dev patch apply
+          python -m bos_build build --product galaxyos --build-type ${{ inputs.build_type }}
+
+      - name: Collect artifacts
+        run: |
+          mkdir -p dist
+          find . -type f -name 'GalaxyOS-Browser_*.dmg' -exec cp {} dist/ \;
+          ls -la dist/
+          [ "$(ls -1 dist | wc -l)" -gt 0 ] || { echo "::error::No DMG produced"; exit 1; }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: galaxyos-macos
+          path: dist/*
+          if-no-files-found: error
+
+  windows:
+    name: Windows x64 (installer)
+    needs: guard
+    if: inputs.platform == 'windows' || inputs.platform == 'all'
+    runs-on: windows-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Signing preflight
+        run: |
+          if ("${{ secrets.WINDOWS_CERT_PFX_BASE64 }}" -eq "") {
+            Write-Host "::warning::No Authenticode certificate configured. The installer will be UNSIGNED and SmartScreen will warn."
+          }
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build system
+        working-directory: packages/browseros
+        run: |
+          pip install -e .
+          pip install pytest
+
+      - name: Product doctor
+        working-directory: packages/browseros
+        run: python -m bos_build product doctor galaxyos
+
+      - name: Provision, patch, build
+        working-directory: packages/browseros
+        shell: bash
+        run: |
+          python -m bos_build source provision
+          python -m bos_build dev patch apply
+          python -m bos_build build --product galaxyos --build-type ${{ inputs.build_type }}
+
+      - name: Collect artifacts
+        shell: bash
+        run: |
+          mkdir -p dist
+          find . -type f -name 'GalaxyOS-Browser_*installer*.exe' -exec cp {} dist/ \;
+          ls -la dist/
+          [ "$(ls -1 dist | wc -l)" -gt 0 ] || { echo "::error::No installer produced"; exit 1; }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: galaxyos-windows
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub release
+    needs: [linux, macos, windows]
+    if: |
+      always() &&
+      !cancelled() &&
+      (needs.linux.result == 'success' || needs.macos.result == 'success' || needs.windows.result == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: List what was actually produced
+        run: |
+          echo "Artifacts collected:" | tee -a "$GITHUB_STEP_SUMMARY"
+          ls -la artifacts/ | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify no empty artifacts
+        run: |
+          find artifacts -type f -size -1k -print | tee /tmp/small.txt
+          if [ -s /tmp/small.txt ]; then
+            echo "::error::Suspiciously small artifacts — refusing to publish"
+            exit 1
+          fi
+
+      - name: Compute tag
+        id: tag
+        run: |
+          version=$(cat packages/browseros/resources/BROWSEROS_VERSION 2>/dev/null | tr -d '[:space:]')
+          version=${version:-0.0.0-dev}
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=galaxyos-v${version}" >> "$GITHUB_OUTPUT"
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.tag }}
+          name: "GalaxyOS Browser v${{ steps.tag.outputs.version }}"
+          draft: ${{ inputs.draft }}
+          prerelease: false
+          generate_release_notes: true
+          files: artifacts/*
+          body: |
+            GalaxyOS Browser, built from `${{ github.sha }}`.
+
+            **Signing status:** artifacts are signed only if the corresponding
+            signing secrets are configured in this repository. Check the job log
+            for the signing preflight line. Unsigned macOS builds are not
+            notarised and Gatekeeper will warn; unsigned Windows installers will
+            trigger SmartScreen.
+
+            **Platform support status** is tracked in
+            [docs/PLATFORM_SUPPORT.md](docs/PLATFORM_SUPPORT.md). A platform is
+            listed as Built only when an artifact from this workflow exists.
+
+            GalaxyOS Browser is a derivative work of
+            [BrowserOS](https://github.com/browseros-ai/BrowserOS), licensed
+            AGPL-3.0. See [docs/UPSTREAM_ATTRIBUTION.md](docs/UPSTREAM_ATTRIBUTION.md).

@@ -1,9 +1,6 @@
 name: "Release: BrowserClaw Server"
 
 on:
-  push:
-    tags:
-      - "claw-server/v*"
   workflow_dispatch:
     inputs:
       version:

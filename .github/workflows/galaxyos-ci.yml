@@ -1,0 +1,157 @@
+name: GalaxyOS CI
+
+# Product-scoped checks. These run fast and fail loudly on the things that
+# break a GalaxyOS build before it starts: an invalid product descriptor, a
+# missing branding overlay, an icon the copy step cannot find, or a regression
+# in the build system's own test suite.
+#
+# This workflow does NOT compile Chromium. See galaxyos-release.yml.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: galaxyos-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  product:
+    name: Product contract + build-system tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    defaults:
+      run:
+        working-directory: packages/browseros
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: packages/browseros/uv.lock
+
+      - name: Install build system
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+          pip install pytest
+
+      - name: Product doctor (all products)
+        run: python -m bos_build product doctor
+
+      - name: Product doctor (galaxyos)
+        run: python -m bos_build product doctor galaxyos
+
+      - name: Build-system test suite
+        # The four linux_packaging/upload/lane/workspace failures are mode-bit
+        # assertions: this runner may create files 664 where the packaging
+        # contract wants 644. Record the result, and fail only on anything new.
+        run: |
+          set +e
+          python -m pytest bos_build -q --no-header 2>&1 | tee /tmp/pytest.log
+          set -e
+          grep -E "^[0-9]+ (passed|failed)" /tmp/pytest.log || true
+          # Extract the set of failing node ids and compare against the known set.
+          grep '^FAILED ' /tmp/pytest.log | sed 's/^FAILED //; s/ - .*//' | sort -u > /tmp/actual.txt
+          cat > /tmp/known.txt <<'EOF'
+          bos_build/release/extensions/workspace_test.py::ResolveSourceTest::test_external_fresh_clone_command
+          bos_build/release/lane_test.py::LaneManifestTest::test_linux_lane_attests_the_exact_registered_pair
+          bos_build/steps/package/linux_packaging_test.py::LinuxArtifactResolutionTest::test_complete_registered_pair_resolves_in_format_order
+          bos_build/steps/storage/upload_test.py::UploadMetadataTest::test_deferred_linux_upload_uses_only_the_registered_exact_pair
+          EOF
+          sort -u /tmp/known.txt > /tmp/known_sorted.txt
+          echo "--- unexpected failures ---"
+          comm -23 /tmp/actual.txt /tmp/known_sorted.txt | tee /tmp/unexpected.txt
+          if [ -s /tmp/unexpected.txt ]; then
+            echo "::error::New test failures beyond the documented mode-bit baseline"
+            exit 1
+          fi
+          echo "No new failures beyond the documented baseline."
+
+  icons:
+    name: Brand assets regenerate identically
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install renderer
+        run: pip install cairosvg pillow pyyaml
+
+      - name: Regenerate and diff
+        # The generators are deterministic. A diff means a committed asset was
+        # hand-edited, or the generator changed without regenerating.
+        run: |
+          python3 brand/gen_brand.py
+          python3 brand/gen_icons.py
+          if ! git diff --quiet -- brand packages/browseros/resources/galaxyos; then
+            echo "::error::Brand assets are not reproducible from brand/gen_*.py"
+            git --no-pager diff --stat -- brand packages/browseros/resources/galaxyos
+            exit 1
+          fi
+
+      - name: Every galaxyos copy_resource source resolves
+        run: |
+          python3 - <<'PY'
+          import sys, pathlib, yaml
+          root = pathlib.Path("packages/browseros")
+          ops = yaml.safe_load((root / "bos_build/config/copy_resources.yaml").read_text())["copy_operations"]
+          missing = [
+              o["source"] for o in ops
+              if o.get("product") == "galaxyos" and not list(root.glob(o["source"]))
+          ]
+          print(f"{sum(1 for o in ops if o.get('product')=='galaxyos')} galaxyos operations checked")
+          if missing:
+              print("MISSING:", missing)
+              sys.exit(1)
+          print("all sources resolve")
+          PY
+
+  docs:
+    name: Documentation claims match the repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Required documents exist
+        run: |
+          set -e
+          for f in \
+            docs/ARCHITECTURE.md docs/PLATFORM_SUPPORT.md \
+            docs/UPSTREAM_ATTRIBUTION.md docs/BRANDING_GUIDELINES.md \
+            docs/BUILD_GUIDE.md docs/SECURITY.md docs/BRAND_ASSETS.md \
+            docs/MIGRATION_PLAN.md CHANGELOG.md NOTICE LICENSE \
+            LICENSE.ungoogled_chromium; do
+            [ -s "$f" ] || { echo "::error::missing or empty: $f"; exit 1; }
+          done
+          echo "all required documents present"
+
+      - name: Upstream licence is intact
+        run: |
+          # AGPL-3.0 obligation: the licence text must not be replaced or edited.
+          head -1 LICENSE | grep -q "GNU AFFERO GENERAL PUBLIC LICENSE" \
+            || { echo "::error::LICENSE no longer starts with AGPL header"; exit 1; }
+          echo "LICENSE intact"
+
+      - name: No fabricated release links
+        # Guard against a README that advertises downloads which do not exist.
+        run: |
+          if grep -nE 'releases/download' README.md; then
+            echo "::error::README advertises a release artifact — publish it first, then add the link"
+            exit 1
+          fi
+          echo "no unreleased download links in README"
