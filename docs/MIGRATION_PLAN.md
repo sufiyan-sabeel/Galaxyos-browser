@@ -152,7 +152,11 @@ changes when a product is added, not test weakening.
 | 4 | Self-hosted CDN + `CDN_BASE_URL` change | Planned | bucket + domain |
 | 5 | GalaxyOS-aware updater patch (`GetProduct()` selection) | Planned | C++ patch work in `chromium_patches/` |
 | 6 | Rename the runtime path `chrome/browser/browseros/` | Planned | needs matching patch changes; low value, high rebase cost |
-| 7 | Android app (WebView-based, honest) | Planned | new app, no upstream base |
+| 7 | Android app (WebView-based, honest) | Planned — architecture proposal written, `docs/ANDROID_ARCHITECTURE.md` | new app, no upstream base |
+| 7a | Rust + npm dependency audit | Planned | no cargo/bun in the audit env, api.osv.dev unreachable; commands in `docs/SECURITY.md` §8 |
+| 7b | Verify the 12-line UI rebrand (`bun test`) | Planned | needs `bun install` |
+| 7c | Replace display strings with a `PRODUCT_NAME` constant | Planned | touches many files; needs a working test suite first |
+| 7d | Decide the fate of the two BrowserOS-neo promo banners | Planned — flagged in `docs/UI_BRANDING_AUDIT.md` §3 | product decision, not mechanical |
 | 8 | Alpine/musl port | Blocked | musl sysroot, libc++ rebuild, static agent binaries |
 | 9 | RPM packaging | Planned | no lane upstream |
 | 10 | Painted Guardian mascot | Planned | needs an illustrator; brief in `docs/BRAND_ASSETS.md` §6 |

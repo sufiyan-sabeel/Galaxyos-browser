@@ -110,6 +110,8 @@ is also why this row is Blocked rather than Planned-with-a-date:
    not being Chromium.
 
 Option 2 is the recommended first release; it is tracked as **Planned**.
+Full comparison, including licensing, maintenance and build requirements, is in
+`docs/ANDROID_ARCHITECTURE.md`.
 
 ### ChromeOS — Blocked
 
