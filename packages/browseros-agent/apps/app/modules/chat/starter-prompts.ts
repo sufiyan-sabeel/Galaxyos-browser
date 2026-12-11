@@ -49,9 +49,9 @@ const defaults: Record<ChatMode, StarterPrompt[]> = {
         'Go to https://dub.sh/browseros-launch in current tab. Find and click the upvote button',
     },
     {
-      display: 'Support BrowserOS on Github',
+      display: 'Support GalaxyOS on GitHub',
       prompt:
-        'Go to http://git.new/browseros in current tab and star the repository',
+        'Go to https://github.com/sufiyan-sabeel/Galaxyos-browser in current tab and star the repository',
     },
     {
       display: 'Open amazon.com and order Sensodyne toothpaste',
