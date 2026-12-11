@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="264" viewBox="0 0 760 264" role="img" aria-label="GalaxyOS Browser horizontal logo">
+<title>GalaxyOS Browser horizontal logo</title>
+<defs>
+<linearGradient id="g-l-star" x1="0" y1="0" x2="0.6" y2="1">
+<stop offset="0" stop-color="#2F5FD0"/><stop offset="0.55" stop-color="#4A7FE0"/><stop offset="1" stop-color="#C9D3E0"/>
+</linearGradient>
+<linearGradient id="g-l-ring" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#9AA6B8"/><stop offset="1" stop-color="#1A1E27"/>
+</linearGradient>
+<linearGradient id="g-l-plate" x1="0.15" y1="0" x2="0.85" y2="1">
+<stop offset="0" stop-color="#EDF1F7"/><stop offset="1" stop-color="#C9D3E0"/>
+</linearGradient>
+</defs>
+<g transform="translate(8,8) scale(0.98)"><path d="M225.5 139.26 Q232 128 225.5 116.74 L186.5 49.19 Q180 37.93 167 37.93 L89 37.93 Q76 37.93 69.5 49.19 L30.5 116.74 Q24 128 30.5 139.26 L69.5 206.81 Q76 218.07 89 218.07 L167 218.07 Q180 218.07 186.5 206.81 Z" fill="url(#g-l-plate)" stroke="url(#g-l-ring)" stroke-width="12" stroke-linejoin="round"/>
+<ellipse cx="128" cy="128" rx="75" ry="25" transform="rotate(-28 128 128)" fill="none" stroke="#9AA6B8" stroke-width="3.5" stroke-opacity="0.4"/>
+<circle cx="194.22" cy="92.79" r="4.5" fill="#7FA8F5"/><circle cx="61.78" cy="163.21" r="4.5" fill="#7FA8F5"/>
+<path d="M187 128 L140.73 115.27 L128 69 L115.27 115.27 L69 128 L115.27 140.73 L128 187 L140.73 140.73 L187 128 Z" fill="url(#g-l-star)"/></g>
+<g transform="translate(272,0)"><text x="0" y="152" font-family="'Inter','SF Pro Display','Segoe UI Variable Display','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="78" font-weight="600" fill="#12151C" letter-spacing="0.6">GalaxyOS</text></g><text x="276" y="198" font-family="'Inter','SF Pro Display','Segoe UI Variable Display','Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="25" font-weight="500" fill="#9AA6B8" letter-spacing="6.8">BROWSER</text>
+</svg>

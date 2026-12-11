@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="GalaxyOS Browser icon (compact)">
+<title>GalaxyOS Browser icon (compact)</title>
+<defs>
+<linearGradient id="g-c-star" x1="0" y1="0" x2="0.6" y2="1">
+<stop offset="0" stop-color="#7FA8F5"/><stop offset="0.55" stop-color="#C9D3E0"/><stop offset="1" stop-color="#EDF1F7"/>
+</linearGradient>
+<linearGradient id="g-c-ring" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#9AA6B8"/><stop offset="1" stop-color="#C9D3E0"/>
+</linearGradient>
+<linearGradient id="g-c-plate" x1="0.15" y1="0" x2="0.85" y2="1">
+<stop offset="0" stop-color="#1A1E27"/><stop offset="1" stop-color="#05070B"/>
+</linearGradient>
+</defs><rect x="0" y="0" width="512" height="512" rx="112" fill="#05070B"/><g transform="translate(36,36) scale(0.86)"><path d="M451 278.52 Q464 256 451 233.48 L373 98.38 Q360 75.87 334 75.87 L178 75.87 Q152 75.87 139 98.38 L61 233.48 Q48 256 61 278.52 L139 413.62 Q152 436.13 178 436.13 L334 436.13 Q360 436.13 373 413.62 Z" fill="url(#g-c-plate)" stroke="url(#g-c-ring)" stroke-width="40" stroke-linejoin="round"/>
+<path d="M399.96 256 L287.06 224.94 L256 112.04 L224.94 224.94 L112.04 256 L224.94 287.06 L256 399.96 L287.06 287.06 L399.96 256 Z" fill="url(#g-c-star)"/></g>
+</svg>

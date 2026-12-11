@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108" role="img" aria-label="GalaxyOS adaptive icon foreground">
+<title>GalaxyOS adaptive icon foreground</title>
+<defs>
+<linearGradient id="g-a-star" x1="0" y1="0" x2="0.6" y2="1">
+<stop offset="0" stop-color="#7FA8F5"/><stop offset="0.55" stop-color="#C9D3E0"/><stop offset="1" stop-color="#EDF1F7"/>
+</linearGradient>
+<linearGradient id="g-a-ring" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#9AA6B8"/><stop offset="1" stop-color="#C9D3E0"/>
+</linearGradient>
+<linearGradient id="g-a-plate" x1="0.15" y1="0" x2="0.85" y2="1">
+<stop offset="0" stop-color="#1A1E27"/><stop offset="1" stop-color="#05070B"/>
+</linearGradient>
+</defs><g transform="translate(21.5,21.5) scale(0.127)"><path d="M451 278.52 Q464 256 451 233.48 L373 98.38 Q360 75.87 334 75.87 L178 75.87 Q152 75.87 139 98.38 L61 233.48 Q48 256 61 278.52 L139 413.62 Q152 436.13 178 436.13 L334 436.13 Q360 436.13 373 413.62 Z" fill="url(#g-a-plate)" stroke="url(#g-a-ring)" stroke-width="24" stroke-linejoin="round"/>
+<path d="M374 256 L281.46 230.54 L256 138 L230.54 230.54 L138 256 L230.54 281.46 L256 374 L281.46 281.46 L374 256 Z" fill="url(#g-a-star)"/></g>
+</svg>
