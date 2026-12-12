@@ -3,12 +3,13 @@
 A factual record of every workflow run against this repository, with links. If a
 run is not listed here, it did not happen.
 
-Last updated for commit `e5699e8`.
+Last updated for commit `76a43dd`.
 
 ## 1. Summary
 
 | Workflow | Commit | Result | Run |
 |---|---|---|---|
+| GalaxyOS CI | `76a43dd` | **success** (3/3 jobs, 7 steps in the assets job) | [48912195849](https://github.com/sufiyan-sabeel/Galaxyos-browser/actions/runs/48912195849) |
 | GalaxyOS CI | `e5699e8` | **success** (3/3 jobs) | [48829620619](https://github.com/sufiyan-sabeel/Galaxyos-browser/actions/runs/48829620619) |
 | GalaxyOS CI | `a9814b6` | cancelled — superseded by the `e5699e8` push | [48829557179](https://github.com/sufiyan-sabeel/Galaxyos-browser/actions/runs/48829557179) |
 | GalaxyOS CI | `f1c393c` | **success** (3/3 jobs) | [48828839849](https://github.com/sufiyan-sabeel/Galaxyos-browser/actions/runs/48828839849) |
@@ -83,6 +84,21 @@ Run [48828324135](https://github.com/sufiyan-sabeel/Galaxyos-browser/actions/run
 
 The second job's name is now slightly misleading — it verifies structural
 fidelity, not byte-identity. Renaming it is cosmetic and queued.
+
+## 3b. Phase 3 CI — the design-system gates
+
+Run [48912195849](https://github.com/sufiyan-sabeel/Galaxyos-browser/actions/runs/48912195849)
+on `76a43dd` added three steps to the assets job and all three passed on a clean
+runner:
+
+| Step | What it proves |
+|---|---|
+| Verify committed assets are a faithful generation | the Guardian and the icon contract match `brand/gen_*.py` |
+| Design tokens match the app stylesheet | `apps/app/styles/global.css` still carries the generated token block |
+| Contrast gate | all 15 WCAG pairs pass on the runner, not just locally |
+
+The drift check is not decorative: it was tested by hand-editing `--primary`
+back to the old orange and confirming it fails with the exact offending line.
 
 ## 3a. Why the desktop build did not run
 
