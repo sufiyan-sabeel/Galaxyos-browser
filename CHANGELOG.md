@@ -61,6 +61,15 @@ The visual identity now lives in the application, not only in the brand folder.
 - `python3 brand/design_tokens.py --check`: pass, 97 token lines.
 - Contrast: 15/15 pass.
 
+### Fixed
+
+- **`lefthook.yml` hooks were bash-only and failed on Debian.** Both the
+  `conventional` commit-msg check and the `file-length` pre-commit check used
+  `[[ ]]` and `=~`, but lefthook runs them with `/bin/sh`, which is dash on
+  Debian and Ubuntu. They worked on macOS, where `/bin/sh` is bash, so upstream
+  never saw it. Rewritten in POSIX sh and verified under dash: a valid
+  `feat(ui): ...` message is accepted, `bad message` is rejected.
+
 ### Not done
 
 New-tab rebuild, navigation refinement, AI sidebar rebuild, settings additions,
