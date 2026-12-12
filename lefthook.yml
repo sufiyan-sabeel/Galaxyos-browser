@@ -45,11 +45,14 @@ pre-push:
   commands:
     branch-name:
       run: |
+        # POSIX sh: [ ] rather than [[ ]], and grep rather than =~. lefthook
+        # runs this with /bin/sh, which is dash on Debian/Ubuntu; the bash-only
+        # form made every push from such a machine fail.
         branch=$(git rev-parse --abbrev-ref HEAD)
-        if [[ "$branch" == "main" || "$branch" == "master" ]]; then
+        if [ "$branch" = "main" ] || [ "$branch" = "master" ]; then
           exit 0
         fi
-        if [[ ! "$branch" =~ ^(feat|fix|bugfix|hotfix|release|docs|refactor|test|chore|experiment)/[a-z0-9-]+$ ]]; then
+        if ! printf '%s\n' "$branch" | grep -Eq '^(feat|fix|bugfix|hotfix|release|docs|refactor|test|chore|experiment)/[a-z0-9-]+$'; then
           echo "⚠️  Warning: Branch name '$branch' doesn't match recommended format."
           echo "   Use: <type>/<short-description>"
           echo "   Types: feat, fix, bugfix, hotfix, release, docs, refactor, test, chore, experiment"

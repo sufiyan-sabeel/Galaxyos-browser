@@ -69,6 +69,11 @@ The visual identity now lives in the application, not only in the brand folder.
   Debian and Ubuntu. They worked on macOS, where `/bin/sh` is bash, so upstream
   never saw it. Rewritten in POSIX sh and verified under dash: a valid
   `feat(ui): ...` message is accepted, `bad message` is rejected.
+- **The `pre-push` branch-name hook had the same bug and blocked every push
+  from Debian or Ubuntu.** It failed before it could compare the branch at all,
+  so `git push` from such a machine was impossible without `--no-verify`.
+  Rewritten in POSIX sh; verified that `main` is allowed, `feat/add-auth` passes,
+  and `Bad_Branch` warns.
 
 ### Not done
 
