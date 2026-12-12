@@ -9,6 +9,70 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Nothing yet. The first tagged release will be `v1.0.0`, and it will only be
 tagged once a release workflow has produced a named artifact.
 
+## [0.1.2] — GalaxyOS design system, About screen, Guardian
+
+The visual identity now lives in the application, not only in the brand folder.
+
+### Added
+
+- `brand/design_tokens.py` — converts the brand palette to the OKLCH custom
+  properties the app's shadcn/ui system consumes, and **gates on WCAG 2.1
+  contrast** (15 pairs). It caught two real defects on first run: light-mode
+  muted text at 3.17:1 and 3.60:1, both below 4.5. Fixed by adding silver-600
+  for light-mode muted text only.
+- `--check` mode that fails if `apps/app/styles/global.css` drifts from the
+  generator. Verified by hand-editing a token and confirming it fails.
+- `brand/gen_guardian.py` — the GalaxyOS Guardian mascot. A **helmeted figure**,
+  not a rendered face, so it is legible at 48px and stays distinct from the app
+  icon. Full and compact variants, SVG and PNG.
+- `apps/app/screens/about/AboutPage.tsx` at `/settings/about`, with the brief's
+  content: product name, tagline, creator credits, upstream attribution, the
+  AGPL section 13 source offer, and a privacy statement. Reachable from a new
+  settings-sidebar item and from the sidebar footer, which previously linked to
+  upstream's documentation site.
+- `AboutPage.test.tsx` — 6 tests asserting that content literally, so the
+  attribution cannot be weakened silently.
+- `apps/app/scripts/render-tokens.tsx` and `render-about.tsx` — server-render the
+  real components with the real stylesheet for visual review. Used to produce
+  `docs/images/galaxyos/*.png`.
+- `docs/UI_PHASE3.md` — what changed, what was measured, and what was not done.
+
+### Changed
+
+- **The whole application palette.** Upstream's orange primary
+  (`oklch(0.646 0.222 41.116)`) is replaced with GalaxyOS graphite / silver /
+  celestial blue across `:root` and `.dark`. Because every component reads these
+  tokens, all 13 screens are re-skinned without a component edit.
+- `--accent-orange` / `--accent-orange-bright` values remapped to celestial blue,
+  with new `--accent-brand` / `--accent-brand-bright` aliases. 150 call sites
+  keep working; the rename is deferred and tracked.
+- Added `--glass`, `--glass-border`, `.galaxy-glass`, `.galaxy-accent-gradient`,
+  and a `prefers-reduced-motion: reduce` block — the app shipped five decorative
+  animations with no reduced-motion handling.
+
+### Verified
+
+- `bun test` in `apps/app`: **358 pass / 12 fail / 3 errors** across 370 tests.
+  Before this change: 352 / 12 / 3 across 364. The same 12 fail before and
+  after; the 6 new passes are the About tests. No regression.
+- `bun build entrypoints/app/App.tsx`: success, so the new route and sidebar
+  imports resolve.
+- `biome check` on changed paths: clean.
+- `python3 brand/design_tokens.py --check`: pass, 97 token lines.
+- Contrast: 15/15 pass.
+
+### Not done
+
+New-tab rebuild, navigation refinement, AI sidebar rebuild, settings additions,
+responsiveness audit, and full keyboard/focus/screen-reader verification. All
+listed with reasons in `docs/UI_PHASE3.md` §9.
+
+### Environment note
+
+`wxt prepare` cannot run here — it exceeds the 1.6 GB memory cap with a
+WebAssembly OOM. `.wxt/tsconfig.json` was reconstructed by hand (gitignored) so
+`@/` aliases resolve. A CI run on a larger runner should regenerate it.
+
 ## [0.1.1] — CI honesty fix
 
 The first CI run against this repository (run

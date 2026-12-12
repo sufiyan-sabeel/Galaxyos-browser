@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="GalaxyOS Guardian (compact)">
+<title>GalaxyOS Guardian (compact)</title>
+<defs>
+  <linearGradient id="gc-cape" x1="0.1" y1="0" x2="0.9" y2="1">
+    <stop offset="0" stop-color="#232936"/>
+    <stop offset="0.55" stop-color="#12151C"/>
+    <stop offset="1" stop-color="#05070B"/>
+  </linearGradient>
+  <linearGradient id="gc-helm" x1="0.25" y1="0" x2="0.75" y2="1">
+    <stop offset="0" stop-color="#EDF1F7"/>
+    <stop offset="0.4" stop-color="#B4BECC"/>
+    <stop offset="0.78" stop-color="#7C8899"/>
+    <stop offset="1" stop-color="#232936"/>
+  </linearGradient>
+  <linearGradient id="gc-visor" x1="0" y1="0" x2="1" y2="0.4">
+    <stop offset="0" stop-color="#24479B"/>
+    <stop offset="0.45" stop-color="#4A7FE0"/>
+    <stop offset="1" stop-color="#7FA8F5"/>
+  </linearGradient>
+  <linearGradient id="gc-hair" x1="0.1" y1="0" x2="0.9" y2="1">
+    <stop offset="0" stop-color="#EDF1F7"/>
+    <stop offset="0.5" stop-color="#C9D3E0"/>
+    <stop offset="1" stop-color="#9AA6B8"/>
+  </linearGradient>
+  <radialGradient id="gc-halo" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0.42" stop-color="#2F5FD0" stop-opacity="0"/>
+    <stop offset="0.80" stop-color="#2F5FD0" stop-opacity="0.20"/>
+    <stop offset="0.94" stop-color="#4A7FE0" stop-opacity="0.10"/>
+    <stop offset="1" stop-color="#6E9BFF" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="gc-core" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#7FA8F5" stop-opacity="0.9"/>
+    <stop offset="1" stop-color="#2F5FD0" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<rect x="172" y="112" width="168" height="206" rx="84" fill="url(#gc-helm)" stroke="#9AA6B8" stroke-width="2"/>
+<rect x="152" y="196" width="26" height="64" rx="13" fill="#2E3644" stroke="#9AA6B8" stroke-width="1.5"/>
+<rect x="334" y="196" width="26" height="64" rx="13" fill="#2E3644" stroke="#9AA6B8" stroke-width="1.5"/>
+<path d="M236 118 C248 66 278 58 290 96 C278 96 260 106 236 118 Z" fill="#7FA8F5" stroke="#24479B" stroke-width="1.5"/>
+<rect x="188" y="196" width="136" height="58" rx="29" fill="url(#gc-visor)" stroke="#24479B" stroke-width="1.5"/>
+<rect x="206" y="210" width="72" height="9" rx="4.5" fill="#EDF1F7" fill-opacity="0.7"/>
+</svg>

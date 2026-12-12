@@ -101,6 +101,15 @@ jobs:
         # by dimension, and the file set in both directions.
         run: python3 brand/verify_assets.py
 
+      - name: Design tokens match the app stylesheet
+        # Guards two things at once: the WCAG contrast gate, and that
+        # apps/app/styles/global.css still carries the generated token block.
+        # A hand-edited token fails here rather than shipping.
+        run: python3 brand/design_tokens.py --check
+
+      - name: Contrast gate
+        run: python3 brand/design_tokens.py
+
       - name: Every galaxyos copy_resource source resolves
         run: |
           python3 - <<'PY'
@@ -133,6 +142,7 @@ jobs:
             docs/BUILD_GUIDE.md docs/SECURITY.md docs/BRAND_ASSETS.md \
             docs/MIGRATION_PLAN.md docs/CI_RUNS.md \
             docs/UI_BRANDING_AUDIT.md docs/ANDROID_ARCHITECTURE.md \
+            docs/UI_PHASE3.md \
             CHANGELOG.md NOTICE LICENSE LICENSE.ungoogled_chromium; do
             [ -s "$f" ] || { echo "::error::missing or empty: $f"; exit 1; }
           done

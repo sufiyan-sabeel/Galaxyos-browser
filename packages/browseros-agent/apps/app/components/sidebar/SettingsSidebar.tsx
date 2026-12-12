@@ -4,6 +4,7 @@ import {
   BookOpen,
   Bot,
   Compass,
+  Info,
   MessageSquare,
   Palette,
   Server,
@@ -75,6 +76,7 @@ const primarySettingsSections: NavSection[] = [
         icon: Palette,
       },
       { name: 'BrowserOS as MCP', to: '/settings/mcp', icon: Server },
+      { name: 'About GalaxyOS', to: '/settings/about', icon: Info },
     ],
   },
 ]

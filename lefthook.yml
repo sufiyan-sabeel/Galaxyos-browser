@@ -2,8 +2,11 @@ commit-msg:
   commands:
     conventional:
       run: |
+        # POSIX sh: no [[ ]] and no =~. lefthook runs this with /bin/sh, which
+        # is dash on Debian/Ubuntu, so the bash-only form failed there while
+        # working on macOS where /bin/sh is bash.
         msg=$(head -1 {1})
-        if [[ ! "$msg" =~ ^(feat|fix|docs|style|refactor|perf|test|chore|ci|build|revert)(\(.+\))?\!?:\ .+ ]]; then
+        if ! printf '%s\n' "$msg" | grep -Eq '^(feat|fix|docs|style|refactor|perf|test|chore|ci|build|revert)(\(.+\))?!?: .+'; then
           echo "Commit message must follow Conventional Commits format:"
           echo "  <type>(<optional scope>): <description>"
           echo "  Types: feat, fix, docs, style, refactor, perf, test, chore, ci, build, revert"
@@ -27,10 +30,11 @@ pre-commit:
       glob: "*.{ts,tsx}"
       exclude: "*.{test,spec,d}.ts|*.{test,spec}.tsx|**/__tests__/**|**/tests/**|**/*.generated.*"
       run: |
+        # POSIX sh: [ ] rather than [[ ]], and -gt on a plain integer.
         for file in {staged_files}; do
-          if [[ -f "$file" ]]; then
+          if [ -f "$file" ]; then
             lines=$(wc -l < "$file" | tr -d ' ')
-            if [[ $lines -gt 400 ]]; then
+            if [ "$lines" -gt 400 ]; then
               echo "⚠️  Warning: $file has $lines lines (threshold: 400)"
               echo "   Consider splitting this file if it has multiple responsibilities."
             fi

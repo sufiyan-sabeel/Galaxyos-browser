@@ -73,8 +73,12 @@ def dims(path: Path):
 def collect(root: Path):
     out = {}
     for p in sorted(root.rglob("*")):
-        if p.is_file():
-            out[str(p.relative_to(root))] = p
+        if not p.is_file():
+            continue
+        parts = p.relative_to(root).parts
+        if "__pycache__" in parts or p.suffix == ".pyc":
+            continue
+        out[str(p.relative_to(root))] = p
     return out
 
 
@@ -90,7 +94,7 @@ def main() -> int:
     env["GALAXYOS_ASSET_OUT"] = str(brand_out)
     env["GALAXYOS_ICONS_OUT"] = str(icons_out)
 
-    for script in ("gen_brand.py", "gen_icons.py"):
+    for script in ("gen_brand.py", "gen_icons.py", "gen_guardian.py"):
         r = subprocess.run(
             [sys.executable, str(BRAND / script)],
             env=env, capture_output=True, text=True,
@@ -108,9 +112,14 @@ def main() -> int:
         fresh = collect(fresh_root)
 
         # The generators themselves live in brand/ but are not outputs.
-        committed.pop("gen_brand.py", None)
-        committed.pop("gen_icons.py", None)
-        committed.pop("verify_assets.py", None)
+        for script in (
+            "gen_brand.py",
+            "gen_icons.py",
+            "gen_guardian.py",
+            "verify_assets.py",
+            "design_tokens.py",
+        ):
+            committed.pop(script, None)
 
         missing = sorted(set(committed) - set(fresh))
         orphan = sorted(set(fresh) - set(committed))
